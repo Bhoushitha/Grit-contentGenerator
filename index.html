@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> GRIT Question Generator </title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <h1>📋 GRIT Question Generator</h1>
+  <p class="app-sub">Generates unique MCQ &amp; Situational questions across all syllabus topics.</p>
+
+  <!-- Step 1: API Key -->
+  <div class="section">
+    <div class="sec-title"><span class="step-badge">1</span> API Key</div>
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off" />
+      <button class="toggle-btn" onclick="toggleKey()">Show</button>
+    </div>
+    <p style="font-size:12px;color:#aaa;margin-top:6px;">Used only in your browser — never stored anywhere.</p>
+  </div>
+
+  <!-- Step 2: CSV Upload -->
+  <div class="section">
+    <div class="sec-title"><span class="step-badge">2</span> Upload Existing Questions CSV</div>
+    <div class="upload-drop" id="csvDrop">
+      <input type="file" accept=".csv" onchange="handleCSV(event)" />
+      <div class="upload-icon">📊</div>
+      <div class="upload-label">Existing Questions CSV</div>
+      <div class="upload-hint">Click or drag — used so AI avoids repeating questions</div>
+      <div class="upload-done-text hidden" id="csvDoneText"></div>
+    </div>
+    <div class="stats-row" id="statsRow" style="display:none">
+      <div class="stat"><div class="stat-label">Total Questions</div><div class="stat-val" id="statTotal">0</div><div class="stat-sub">in CSV</div></div>
+      <div class="stat"><div class="stat-label">Topics</div><div class="stat-val" id="statTopics">0</div><div class="stat-sub">unique</div></div>
+      <div class="stat"><div class="stat-label">Subtopics</div><div class="stat-val" id="statSubs">0</div><div class="stat-sub">unique</div></div>
+    </div>
+  </div>
+
+  <!-- Step 3: Syllabus -->
+  <div class="section">
+    <div class="sec-title"><span class="step-badge">3</span> Paste Syllabus</div>
+    <textarea id="syllabusText" placeholder="Paste full syllabus here (copy from your Google Doc)..."></textarea>
+    <button class="primary-btn" style="margin-top:10px" id="loadSyllabusBtn" onclick="loadSyllabus()">📖 Load Syllabus Topics</button>
+  </div>
+
+  <!-- Error toast -->
+  <div id="errorMsg" class="error-toast hidden"></div>
+
+  <!-- Step 4: Generate -->
+  <div id="generateSection" class="section hidden">
+    <div class="sec-title"><span class="step-badge">4</span> Generate Questions</div>
+    <div class="info-note">✅ Select one or more topics. Questions are always unique — AI compares against your existing CSV each time.</div>
+
+    <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">
+      Select Topics <span style="font-weight:400;text-transform:none;letter-spacing:0">(multi-select)</span>
+    </div>
+    <div class="topic-chips" id="topicChips"></div>
+    <div class="chip-hint" id="topicHint">No topic selected — all topics will be used</div>
+
+    <div class="divider"></div>
+
+    <div class="gen-controls">
+      <div class="ctrl-grp">
+        <label>Question Type</label>
+        <select id="qtype">
+          <option value="MCQ">MCQ (Theory)</option>
+          <option value="Situational">Situational</option>
+          <option value="Both">Both</option>
+        </select>
+      </div>
+      <div class="ctrl-grp">
+        <label>Difficulty</label>
+        <select id="difficulty">
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Advanced">Advanced (L2)</option>
+          <option value="Mixed">Mixed</option>
+        </select>
+      </div>
+      <div class="ctrl-grp">
+        <label>Style</label>
+        <select id="style">
+          <option value="varied">Varied</option>
+          <option value="definition">Definitions</option>
+          <option value="comparison">Comparisons</option>
+          <option value="output">Output / Behavior</option>
+          <option value="scenario">Scenario-based</option>
+          <option value="tricky">Tricky / Edge-case</option>
+        </select>
+      </div>
+      <div class="ctrl-grp">
+        <label>Count (1–10)</label>
+        <input type="number" id="qcount" value="5" min="1" max="10" />
+      </div>
+    </div>
+    <button class="gen-btn" id="genBtn" onclick="generateQuestions()">✨ Generate Questions</button>
+  </div>
+
+  <!-- Status bars -->
+  <div id="statusBar" class="status-bar hidden">
+    <div class="spinner"></div>
+    <span id="statusText">Generating…</span>
+  </div>
+  <div id="retryBar" class="retry-bar hidden">
+    <div class="spinner" style="border-top-color:#BA7517"></div>
+    <span id="retryText">Retrying…</span>
+  </div>
+
+  <!-- Questions output -->
+  <div id="questionsContainer"></div>
+
+  <!-- Export row -->
+  <div id="exportRow" class="export-row hidden">
+    <button class="out-btn" onclick="exportCSV()">⬇️ Export CSV</button>
+    <button class="out-btn" onclick="copyAll()">📋 Copy All</button>
+    <button class="out-btn danger" onclick="clearQs()">🗑 Clear All</button>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="csv.js"></script>
+<script src="syllabus.js"></script>
+<script src="generator.js"></script>
+<script>
+  function toggleKey() {
+    const inp = document.getElementById('apiKey');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    event.target.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+  }
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 8000);
+  }
+</script>
+</body>
+</html>
